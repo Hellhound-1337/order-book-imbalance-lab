@@ -1,8 +1,12 @@
 # Order-Book Imbalance Research Lab
 
-I wanted a clean answer to one research question: does order-book imbalance add predictive information beyond a simple baseline?
+**Did three levels of order-book depth improve a simple probability estimate?**
 
-## Demonstration
+The simplest estimate won in the archived BTC/USDT comparison. At a two-anchor horizon its Brier loss was 0.43857. Using the best bid and ask raised the loss to 0.67613. Adding three levels of depth brought it down only to 0.67431. Lower is better.
+
+The local replay uses fictional snapshots. Look for gaps between observations before comparing scores. A gap changes which outcomes can be evaluated, and a snapshot alone says nothing about whether an order would have filled.
+
+## Run the example
 
 Requires Python 3.10 or later and a local browser. No accounts, services, or
 third-party packages are required.
@@ -13,26 +17,16 @@ Open the printed loopback URL. Choose the bundled fictional snapshots, run the r
 
 Stop the local server with Ctrl+C.
 
-## Does a deeper order book justify the extra complexity?
+## How the comparison works
 
-**Data flow.** Timestamped snapshot → price/depth validation → completed same-session example → prior, touch, and depth probability estimates → held replay and derived JSON. There is no order-message reconstruction. A crossed or malformed book cannot stand in for a valid observation, and a time gap is not an extra bar.
+The midpoint is halfway between the best bid and best ask. The baseline uses the historical frequency of the outcome. The first alternative measures the balance of quantities at the best prices. The second includes depth across three levels. June and July supplied the reference period for the archival study. August supplied the evaluation period. Neither alternative improved on the baseline across the overall horizons.
 
-**Decision and evidence.** The midpoint is the average of best bid and best ask. The feature compares imbalance at the touch with imbalance across three depth levels; the class-frequency prior deliberately ignores both. That baseline makes the cost of adding complexity visible. June–July sets the baseline; August supplies the held observations. At two anchors Brier loss was 0.43857 for the prior, versus 0.67613 and 0.67431 for the two feature variants. Lower is better. None beat the prior across the overall horizons.
+For a local check, export the replay as JSON. Trace a prediction to its timestamp and the later observation that supplies the outcome. Both observations must be in the same session. The replay works from snapshots and cannot reconstruct individual order messages.
 
-**Sources, limits and next test.** Evidence sources: separately reviewed BTC/USDT snapshot archive; the download contains authored fictional snapshots instead. A sparse archive cannot establish fills, latency, or strategy returns. Next test: preregister the timestamp eligibility and collect a longer continuous observation panel before comparing feature stability.
+## Check the calculations
 
-**Reproduce the screened snapshot.** From the repository root on a Mac with Python and a browser, run `python3 -B forge_app.py --port 0`. Open the printed loopback URL, use bundled fictional snapshots, and compare replay horizons and session gaps. Export the JSON if desired; stop with Ctrl+C. No feed or broker credentials are needed. If an archival choice is unavailable, use the fictional input rather than sourcing unscreened data.
+From the repository root, run the local tests.
 
-## Checkout map
+    python3 -B -m unittest discover
 
-- [forge_app.py](forge_app.py)
-
-## Visual evidence
-
-No screenshot is bundled with this review snapshot. The professional case study retains the existing labeled visual evidence.
-
-[Professional case study](https://app.notion.com/p/43298b9d180981af84cde4c62372cf1b)
-
-## Sources and redistribution
-
-Private review snapshot; no public distribution license is granted here.
+One archival test requires `evidence/report.json`, which is absent from this checkout. The full suite reports an error until the original report is supplied.
